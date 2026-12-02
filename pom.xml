@@ -65,7 +65,7 @@
         <assimbly.version>6.1.0</assimbly.version>
         <awaitility.version>4.3.0</awaitility.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <camel.version>4.23.0</camel.version>
+        <camel.version>4.24.0</camel.version>
         <felix-config-admin.version>1.10.0</felix-config-admin.version>
         <cxf.version>4.2.4</cxf.version>
         <commons-codec.version>1.23.0</commons-codec.version>
@@ -78,7 +78,7 @@
         <google.oauth.version>1.39.0</google.oauth.version>
         <greenmail.version>2.1.13</greenmail.version>
         <groovy-sandbox.version>4.3.2</groovy-sandbox.version>
-        <groovy-script.version>6.0.0</groovy-script.version>
+        <groovy-script.version>6.0.1</groovy-script.version>
         <hibernate-core.version>7.4.17.Final</hibernate-core.version>
         <httpClient5.version>5.6.5</httpClient5.version>
         <httpcomponents.version>4.5.14</httpcomponents.version>
