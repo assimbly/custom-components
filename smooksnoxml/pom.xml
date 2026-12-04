@@ -31,9 +31,10 @@
             <version>${hibernate-core.version}</version>
         </dependency>
 
+        <!-- Not milyn-smooks-all: it and milyn-smooks-camel register Camel 2 type converters that Camel 4 warns about -->
         <dependency>
             <groupId>org.milyn</groupId>
-            <artifactId>milyn-smooks-all</artifactId>
+            <artifactId>milyn-smooks-core</artifactId>
             <version>${smooks.version}</version>
             <exclusions>
                 <exclusion>
@@ -41,47 +42,11 @@
                     <artifactId>servlet-api</artifactId>
                 </exclusion>
                 <exclusion>
-                    <groupId>org.hibernate</groupId>
-                    <artifactId>hibernate-core</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.codehaus.groovy</groupId>
-                    <artifactId>groovy-all</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>javax.servlet</groupId>
-                    <artifactId>javax.servlet-api</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>jakarta.servlet</groupId>
-                    <artifactId>jakarta.servlet-api</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.hibernate.orm</groupId>
-                    <artifactId>hibernate-core</artifactId>
-                </exclusion>
-                <exclusion>
                     <groupId>xalan</groupId>
                     <artifactId>xalan</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-
-        <!-- The smooks-all dependency may give some dependency conflicts because old javax and xerces jars -->
-        <!-- if these errors occur probably need to update to a newer smooks version -->
-        <!-- for now (10-11-2022) these dependencies are excluded in the gateway (build.gradle) -->
-        <!--
-      <dependency>
-        <groupId>org.milyn</groupId>
-        <artifactId>milyn-smooks-core</artifactId>
-        <version>1.7.1</version>
-      </dependency>
-      <dependency>
-        <groupId>org.milyn</groupId>
-        <artifactId>milyn-commons</artifactId>
-        <version>1.7.1</version>
-      </dependency>
-      -->
 
     </dependencies>
 

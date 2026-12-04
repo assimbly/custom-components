@@ -50,28 +50,16 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
+		<!-- Not milyn-smooks-all: it and milyn-smooks-camel register Camel 2 type converters that Camel 4 warns about -->
 		<dependency>
 			<groupId>org.milyn</groupId>
-			<artifactId>milyn-smooks-all</artifactId>
+			<artifactId>milyn-smooks-core</artifactId>
 			<version>${smooks.version}</version>
-			<exclusions>
-				<exclusion>
-					<groupId>org.hibernate</groupId>
-					<artifactId>hibernate-core</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>org.codehaus.groovy</groupId>
-					<artifactId>groovy-all</artifactId>
-				</exclusion>
-				<exclusion>
-				 <groupId>org.hibernate.orm</groupId>
-				 <artifactId>hibernate-core</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>xalan</groupId>
-					<artifactId>xalan</artifactId>
-				</exclusion>
-			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.milyn</groupId>
+			<artifactId>milyn-smooks-edi</artifactId>
+			<version>${smooks.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.milyn.edi.unedifact</groupId>
