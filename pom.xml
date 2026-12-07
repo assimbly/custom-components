@@ -85,15 +85,15 @@
         <jackson.version>3.3.0</jackson.version>
         <jakarta.activation.version>2.1.4</jakarta.activation.version>
         <jasypt.version>1.9.3</jasypt.version>
-        <jaxen.version>2.0.6</jaxen.version>
-        <jcifs.version>3.0.4</jcifs.version>
+        <jaxen.version>2.1.0</jaxen.version>
+        <jcifs.version>3.0.5</jcifs.version>
         <jspecify.version>1.0.1</jspecify.version>
         <json.version>20260814</json.version>
         <json-path.version>3.0.0</json-path.version>
         <jwt.version>0.13.0</jwt.version>
         <libsodium-jna.version>1.0.6</libsodium-jna.version>
         <mime4j.version>0.8.15</mime4j.version>
-        <mongo.version>5.15.0</mongo.version>
+        <mongo.version>5.16.0</mongo.version>
         <mvel.version>2.6.0.Final</mvel.version>
         <pdfbox.version>3.0.8</pdfbox.version>
         <poi.version>6.0.0</poi.version>
