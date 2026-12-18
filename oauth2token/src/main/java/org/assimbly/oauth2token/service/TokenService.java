@@ -12,6 +12,8 @@ import jakarta.ws.rs.*;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,6 +35,7 @@ public class TokenService {
     public static String OAUTH2_REDIRECT_URI_SUFFIX = "_redirect_uri";
     public static String OAUTH2_CREDENTIALS_TYPE_URI_SUFFIX = "_credentials_type";
     public static String OAUTH2_TOKEN_TENANT_VAR_SUFFIX = "_token_global_var";
+    public static String OAUTH2_CODE_VERIFIER_SUFFIX = "_code_verifier";
 
     private static String SERVICE_PARAM_EXPIRES_IN = "expires_in";
     private static String SERVICE_PARAM_ACCESS_TOKEN = "access_token";
@@ -71,6 +74,7 @@ public class TokenService {
         String redirectUriVarName = OAUTH2_PREFIX + id + OAUTH2_REDIRECT_URI_SUFFIX;
         String credentialsTypeVarName = OAUTH2_PREFIX + id + OAUTH2_CREDENTIALS_TYPE_URI_SUFFIX;
         String tokenTenantVarName = OAUTH2_PREFIX + id + OAUTH2_TOKEN_TENANT_VAR_SUFFIX;
+        String codeVerifierVarName = OAUTH2_PREFIX + id + OAUTH2_CODE_VERIFIER_SUFFIX;
 
         // check if there's a tenant variable inside tenantVar, and return real value
         String scope = TenantVariableManager.getTenantVariableValue(scopeVarName, tenant, environment);
@@ -80,20 +84,27 @@ public class TokenService {
         String uriToken = TenantVariableManager.getTenantVariableValue(uriTokenVarName, tenant, environment);
         String credentialsType = TenantVariableManager.getTenantVariableValue(credentialsTypeVarName, tenant, environment);
         String tokenTenantVar = TenantVariableManager.getTenantVariableValue(tokenTenantVarName, tenant, environment);
+        // PKCE (RFC 7636): set by the front-end when the authorization request carried a code challenge
+        String codeVerifier = TenantVariableManager.getTenantVariableValue(codeVerifierVarName, tenant, environment);
 
         boolean customCredentialsType = StringUtils.isEmpty(credentialsType) ||
                 credentialsType.equals(CREDENTIALS_TYPE_CUSTOM);
 
         // prepare data to send
-        String urlParameters  = "client_id="+(customCredentialsType ? clientId : GOOGLE_CLIENT_ID)+
-                (scope!=null && !scope.trim().equals("") ? "&scope="+scope : "")+
-                "&redirect_uri="+redirectUri+
-                "&grant_type=authorization_code"+
-                "&client_secret="+(customCredentialsType ? clientSecret : GOOGLE_CLIENT_SECRET)+
-                "&code="+code;
+        String urlParameters = buildAuthorizationCodeRequest(
+                customCredentialsType ? clientId : GOOGLE_CLIENT_ID,
+                customCredentialsType ? clientSecret : GOOGLE_CLIENT_SECRET,
+                scope, redirectUri, code, codeVerifier);
 
         // call service
-        callService(tokenInfoMap, uriToken, urlParameters);
+        try {
+            callService(tokenInfoMap, uriToken, urlParameters);
+        } finally {
+            // a code verifier is only valid for one authorization code
+            if (StringUtils.isNotEmpty(codeVerifier)) {
+                TenantVariableManager.saveTenantVariable(codeVerifierVarName, "", tenant, environment);
+            }
+        }
 
         // save token info into tenant vars
         String expiresIn = tokenInfoMap.get(SERVICE_PARAM_EXPIRES_IN);
@@ -151,12 +162,10 @@ public class TokenService {
                     credentialsType.equals(CREDENTIALS_TYPE_CUSTOM);
 
             // prepare data to send
-            String urlParameters  = "client_id="+(customCredentialsType ? clientId : GOOGLE_CLIENT_ID)+
-                    (scope!=null && !scope.trim().equals("") ? "&scope="+scope : "")+
-                    "&redirect_uri="+redirectUri+
-                    "&grant_type=refresh_token"+
-                    "&client_secret="+(customCredentialsType ? clientSecret : GOOGLE_CLIENT_SECRET)+
-                    "&refresh_token="+refreshToken;
+            String urlParameters = buildRefreshTokenRequest(
+                    customCredentialsType ? clientId : GOOGLE_CLIENT_ID,
+                    customCredentialsType ? clientSecret : GOOGLE_CLIENT_SECRET,
+                    scope, redirectUri, refreshToken);
 
             // call service
             callService(tokenInfoMap, uriToken, urlParameters);
@@ -185,6 +194,47 @@ public class TokenService {
 
         // return new access token
         return accessToken;
+    }
+
+    // form body of the authorization code request (RFC 6749 4.1.3, with RFC 7636 code_verifier when set)
+    static String buildAuthorizationCodeRequest(String clientId, String clientSecret, String scope,
+                                                String redirectUri, String code, String codeVerifier) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("client_id", clientId);
+        if (StringUtils.isNotBlank(scope)) {
+            params.put("scope", scope);
+        }
+        params.put("redirect_uri", redirectUri);
+        params.put("grant_type", "authorization_code");
+        params.put("client_secret", clientSecret);
+        params.put("code", code);
+        if (StringUtils.isNotEmpty(codeVerifier)) {
+            params.put("code_verifier", codeVerifier);
+        }
+        return formEncode(params);
+    }
+
+    // form body of the refresh token request (RFC 6749 6)
+    static String buildRefreshTokenRequest(String clientId, String clientSecret, String scope,
+                                           String redirectUri, String refreshToken) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("client_id", clientId);
+        if (StringUtils.isNotBlank(scope)) {
+            params.put("scope", scope);
+        }
+        params.put("redirect_uri", redirectUri);
+        params.put("grant_type", "refresh_token");
+        params.put("client_secret", clientSecret);
+        params.put("refresh_token", refreshToken);
+        return formEncode(params);
+    }
+
+    // application/x-www-form-urlencoded, so values with spaces, '&', '+' or '=' reach the server unchanged
+    private static String formEncode(Map<String, String> params) {
+        return params.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + URLEncoder.encode(
+                        entry.getValue() == null ? "" : entry.getValue(), StandardCharsets.UTF_8))
+                .collect(Collectors.joining("&"));
     }
 
     // call service
